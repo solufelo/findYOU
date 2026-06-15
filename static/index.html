@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="findYOU - Spaced productivity dashboard featuring Eisenhower Matrix, Pomodoro Focus, and public accountability logs.">
+    <title>findYOU Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Styling -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar / Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-radar"></i></div>
+                <div class="logo-text">
+                    <h1>findYOU</h1>
+                    <span class="logo-sub">CaptainSolo HQ</span>
+                </div>
+            </div>
+            <p class="tagline">Prioritize work, track active search progress, and record time logs.</p>
+            
+            <!-- System Status -->
+            <div class="status-panel">
+                <div class="status-item">
+                    <span class="status-label">Database:</span>
+                    <span class="status-value success-text"><i class="fa-solid fa-circle"></i> Local Vault</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Engine:</span>
+                    <span class="status-value"><i class="fa-brands fa-python"></i> python-jobspy</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tabs Navigation -->
+        <nav class="app-tabs">
+            <button class="tab-btn active" data-tab="scanner"><i class="fa-solid fa-radar"></i> Job Scanner</button>
+            <button class="tab-btn" data-tab="matrix"><i class="fa-solid fa-table-cells-large"></i> Eisenhower Matrix</button>
+            <button class="tab-btn" data-tab="pomodoro"><i class="fa-solid fa-clock"></i> Pomodoro Focus</button>
+            <button class="tab-btn" data-tab="logs"><i class="fa-solid fa-scroll"></i> Accountability Log</button>
+        </nav>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Job Scanner View -->
+            <div id="tab-scanner" class="tab-content active">
+                <!-- Search & Filter panel -->
+                <section class="search-section card-glass" aria-labelledby="search-heading">
+                    <h2 id="search-heading" class="sr-only">Search Parameters</h2>
+                    <form id="search-form" class="search-form">
+                        <div class="form-row">
+                            <!-- Query Input -->
+                            <div class="form-group flex-2">
+                                <label for="search-term"><i class="fa-solid fa-briefcase"></i> Job Title / Keywords</label>
+                                <div class="input-wrapper">
+                                    <input type="text" id="search-term" placeholder="e.g. software engineer intern, co-op" required value="software engineer intern">
+                                    <button type="button" class="clear-btn" id="clear-term" aria-label="Clear term"><i class="fa-solid fa-xmark"></i></button>
+                                </div>
+                            </div>
+    
+                            <!-- Location Input -->
+                            <div class="form-group flex-1">
+                                <label for="search-location"><i class="fa-solid fa-location-dot"></i> Location</label>
+                                <div class="input-wrapper">
+                                    <input type="text" id="search-location" placeholder="e.g. Waterloo, ON or Remote" value="Waterloo, ON">
+                                    <button type="button" class="clear-btn" id="clear-location" aria-label="Clear location"><i class="fa-solid fa-xmark"></i></button>
+                                </div>
+                            </div>
+    
+                            <!-- Country Select -->
+                            <div class="form-group flex-1">
+                                <label for="search-country"><i class="fa-solid fa-globe"></i> Country (Indeed/Glassdoor)</label>
+                                <select id="search-country">
+                                    <option value="Canada" selected>Canada 🇨🇦</option>
+                                    <option value="USA">United States 🇺🇸</option>
+                                    <option value="UK">United Kingdom 🇬🇧</option>
+                                </select>
+                            </div>
+                        </div>
+    
+                        <div class="form-row form-options">
+                            <!-- Site selection -->
+                            <div class="form-group flex-2">
+                                <label><i class="fa-solid fa-square-rss"></i> Job Sources</label>
+                                <div class="checkbox-group">
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" name="sources" value="indeed" checked>
+                                        <span class="checkmark"><i class="fa-solid fa-check"></i></span>
+                                        Indeed
+                                    </label>
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" name="sources" value="linkedin" checked>
+                                        <span class="checkmark"><i class="fa-solid fa-check"></i></span>
+                                        LinkedIn
+                                    </label>
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" name="sources" value="glassdoor" checked>
+                                        <span class="checkmark"><i class="fa-solid fa-check"></i></span>
+                                        Glassdoor
+                                    </label>
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" name="sources" value="zip_recruiter" checked>
+                                        <span class="checkmark"><i class="fa-solid fa-check"></i></span>
+                                        ZipRecruiter
+                                    </label>
+                                </div>
+                            </div>
+    
+                            <!-- Results limit slider -->
+                            <div class="form-group flex-1">
+                                <label for="results-wanted">
+                                    <i class="fa-solid fa-list-numeric"></i> Results Wanted: 
+                                    <span id="results-count-display">30</span>
+                                </label>
+                                <div class="slider-wrapper">
+                                    <input type="range" id="results-wanted" min="10" max="100" step="5" value="30">
+                                </div>
+                            </div>
+    
+                            <!-- Remote toggle -->
+                            <div class="form-group flex-1-2 align-center">
+                                <label class="toggle-container">
+                                    <input type="checkbox" id="is-remote">
+                                    <span class="toggle-slider"></span>
+                                    <span class="toggle-label"><i class="fa-solid fa-house-laptop"></i> Remote Only</span>
+                                </label>
+                            </div>
+                            
+                            <!-- Internship toggle -->
+                            <div class="form-group flex-1-2 align-center">
+                                <label class="toggle-container">
+                                    <input type="checkbox" id="internships-only" checked>
+                                    <span class="toggle-slider"></span>
+                                    <span class="toggle-label"><i class="fa-solid fa-graduation-cap"></i> Internships Only</span>
+                                </label>
+                            </div>
+                        </div>
+    
+                        <div class="form-actions">
+                            <button type="submit" id="submit-search" class="btn btn-primary btn-glow">
+                                <span class="btn-text"><i class="fa-solid fa-magnifying-glass"></i> Scan Postings</span>
+                                <span class="btn-loader hidden"><i class="fa-solid fa-circle-notch fa-spin"></i> Scraping...</span>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+    
+                <!-- Results Section -->
+                <section class="results-section" aria-labelledby="results-heading">
+                    <!-- Results Metadata bar -->
+                    <div class="results-header card-glass hidden" id="results-meta-bar">
+                        <h2 id="results-heading" class="results-title">
+                            Found <span id="total-results-count">0</span> Matches
+                        </h2>
+                        
+                        <!-- Search Results Filter -->
+                        <div class="results-filters">
+                            <div class="filter-input-wrapper">
+                                <i class="fa-solid fa-filter"></i>
+                                <input type="text" id="local-filter" placeholder="Quick filter by title, company, or location...">
+                            </div>
+                            <label class="toggle-container filter-toggle">
+                                <input type="checkbox" id="target-brands-only">
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label"><i class="fa-solid fa-star text-accent"></i> Target Brands Only</span>
+                            </label>
+                        </div>
+                    </div>
+    
+                    <!-- Empty State -->
+                    <div class="empty-state card-glass" id="empty-state">
+                        <div class="empty-icon"><i class="fa-solid fa-circle-question"></i></div>
+                        <h3>No Active Scan</h3>
+                        <p>Enter job title keywords and locations above, select sources, and click "Scan Postings". We'll pull active opportunities and format them for your review.</p>
+                    </div>
+    
+                    <!-- Loading State -->
+                    <div class="loading-state hidden" id="loading-state">
+                        <div class="loading-card card-glass">
+                            <div class="loader-spinner">
+                                <div class="double-bounce1"></div>
+                                <div class="double-bounce2"></div>
+                            </div>
+                            <h3>Crawling Job Boards</h3>
+                            <p>Aggregating listings from selected sources. This parses pages via headless browser and takes about 15-30 seconds depending on results wanted.</p>
+                            <div class="loading-steps">
+                                <div class="step-item active" id="step-1"><i class="fa-solid fa-circle-notch fa-spin"></i> Initializing playwright...</div>
+                                <div class="step-item" id="step-2"><i class="fa-solid fa-circle"></i> Bypassing bot protections...</div>
+                                <div class="step-item" id="step-3"><i class="fa-solid fa-circle"></i> Aggregating and deduplicating...</div>
+                            </div>
+                        </div>
+                    </div>
+    
+                    <!-- Error State -->
+                    <div class="error-state card-glass hidden" id="error-state">
+                        <div class="error-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <h3>Scan Failed</h3>
+                        <p id="error-message">An error occurred during aggregation.</p>
+                        <button id="retry-btn" class="btn btn-secondary">Retry Scan</button>
+                    </div>
+    
+                    <!-- Cards Grid -->
+                    <div class="jobs-grid hidden" id="jobs-grid">
+                        <!-- Cards will be injected here by app.js -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- Eisenhower Matrix View -->
+            <div id="tab-matrix" class="tab-content hidden">
+                <section class="matrix-section card-glass">
+                    <div class="matrix-header">
+                        <h2>Eisenhower Matrix</h2>
+                        <p class="section-desc">Prioritize tasks by urgency and importance to achieve optimal focus.</p>
+                        <form id="matrix-add-form" class="matrix-form-inline">
+                            <input type="text" id="matrix-task-title" placeholder="New task title..." required>
+                            <select id="matrix-task-quadrant">
+                                <option value="do">Do (Urgent & Important)</option>
+                                <option value="schedule">Schedule (Important but Not Urgent)</option>
+                                <option value="delegate">Delegate (Urgent but Not Important)</option>
+                                <option value="eliminate">Eliminate (Neither)</option>
+                            </select>
+                            <button type="submit" class="btn btn-accent btn-small"><i class="fa-solid fa-plus"></i> Add Task</button>
+                        </form>
+                    </div>
+                    
+                    <div class="matrix-grid">
+                        <!-- Quadrant: DO -->
+                        <div class="matrix-quadrant do-quad" data-quadrant="do">
+                            <div class="quad-header">
+                                <h3><i class="fa-solid fa-circle-exclamation"></i> DO First</h3>
+                                <span class="quad-subtitle">Urgent & Important</span>
+                            </div>
+                            <div class="task-list" id="list-do"></div>
+                        </div>
+                        
+                        <!-- Quadrant: SCHEDULE -->
+                        <div class="matrix-quadrant schedule-quad" data-quadrant="schedule">
+                            <div class="quad-header">
+                                <h3><i class="fa-regular fa-calendar-days"></i> SCHEDULE</h3>
+                                <span class="quad-subtitle">Important but Not Urgent</span>
+                            </div>
+                            <div class="task-list" id="list-schedule"></div>
+                        </div>
+                        
+                        <!-- Quadrant: DELEGATE -->
+                        <div class="matrix-quadrant delegate-quad" data-quadrant="delegate">
+                            <div class="quad-header">
+                                <h3><i class="fa-solid fa-users"></i> DELEGATE</h3>
+                                <span class="quad-subtitle">Urgent but Not Important</span>
+                            </div>
+                            <div class="task-list" id="list-delegate"></div>
+                        </div>
+                        
+                        <!-- Quadrant: ELIMINATE -->
+                        <div class="matrix-quadrant eliminate-quad" data-quadrant="eliminate">
+                            <div class="quad-header">
+                                <h3><i class="fa-regular fa-trash-can"></i> ELIMINATE</h3>
+                                <span class="quad-subtitle">Neither (Avoid / Drop)</span>
+                            </div>
+                            <div class="task-list" id="list-eliminate"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Pomodoro Timer View -->
+            <div id="tab-pomodoro" class="tab-content hidden">
+                <section class="pomodoro-section card-glass">
+                    <div class="pomodoro-container">
+                        <h2>Pomodoro Focus Timer</h2>
+                        <p class="section-desc">Maintain high focus intervals with spaced rest breaks.</p>
+                        
+                        <div class="pomodoro-timer-widget">
+                            <svg class="progress-ring" width="220" height="220">
+                                <circle class="progress-ring__circle-bg" stroke="rgba(255, 255, 255, 0.05)" stroke-width="8" fill="transparent" r="95" cx="110" cy="110"/>
+                                <circle class="progress-ring__circle" stroke="var(--accent)" stroke-width="8" fill="transparent" r="95" cx="110" cy="110"/>
+                            </svg>
+                            <div class="timer-display" id="pomodoro-time">25:00</div>
+                            <div class="timer-status" id="pomodoro-status">Focus Session</div>
+                        </div>
+                        
+                        <div class="timer-modes">
+                            <button class="btn btn-secondary btn-small active" id="mode-focus" data-minutes="25">Focus (25m)</button>
+                            <button class="btn btn-secondary btn-small" id="mode-short" data-minutes="5">Short Break (5m)</button>
+                            <button class="btn btn-secondary btn-small" id="mode-long" data-minutes="15">Long Break (15m)</button>
+                        </div>
+                        
+                        <div class="timer-controls">
+                            <button class="btn btn-primary btn-glow" id="pomodoro-start"><i class="fa-solid fa-play"></i> Start</button>
+                            <button class="btn btn-secondary" id="pomodoro-pause" disabled><i class="fa-solid fa-pause"></i> Pause</button>
+                            <button class="btn btn-secondary" id="pomodoro-reset"><i class="fa-solid fa-arrow-rotate-left"></i> Reset</button>
+                        </div>
+                        
+                        <!-- Quick Logging option when session completes -->
+                        <div class="pomodoro-log-box card-glass hidden" id="pomodoro-log-box">
+                            <h3>Focus Session Complete!</h3>
+                            <p>Log this session to your public accountability time log:</p>
+                            <form id="pomodoro-log-form">
+                                <input type="text" id="pomodoro-log-desc" placeholder="What did you focus on? (e.g. LeetCode recursion)" required value="Focus session">
+                                <button type="submit" class="btn btn-accent btn-small"><i class="fa-solid fa-feather"></i> Log Active Session</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Accountability Logs View -->
+            <div id="tab-logs" class="tab-content hidden">
+                <div class="logs-container">
+                    <!-- Manual Logging Form -->
+                    <section class="log-entry-section card-glass">
+                        <h2>Log Daily Time & Activity</h2>
+                        <p class="section-desc">Log your active work sessions to maintain public accountability on GitHub.</p>
+                        
+                        <form id="manual-log-form" class="log-form-grid">
+                            <div class="form-row">
+                                <div class="form-group flex-1">
+                                    <label for="log-category"><i class="fa-solid fa-tag"></i> Activity Category</label>
+                                    <select id="log-category">
+                                        <option value="LeetCode">LeetCode / Algorithms</option>
+                                        <option value="Systems Dev">Systems Engineering / Low-Level Dev</option>
+                                        <option value="Cybersec">Cyber Security Labs / SecOps</option>
+                                        <option value="Job Hunting">Job Applications / Networking</option>
+                                        <option value="Creative Vices">Creative Vices / Design / Videography</option>
+                                    </select>
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label for="log-duration"><i class="fa-solid fa-hourglass-half"></i> Duration (e.g. 1h 30m, 45m)</label>
+                                    <input type="text" id="log-duration" placeholder="e.g. 1h 45m" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="log-description"><i class="fa-solid fa-pen-to-square"></i> Description of Achievement</label>
+                                <input type="text" id="log-description" placeholder="e.g. Built and containerized low-level path tracer" required>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-accent btn-glow"><i class="fa-solid fa-floppy-disk"></i> Write to Public Log</button>
+                            </div>
+                        </form>
+                    </section>
+                    
+                    <!-- Logs List Timeline -->
+                    <section class="logs-history-section card-glass">
+                        <h2>Public Accountability Log (Recent Entries)</h2>
+                        <p class="section-desc">Fetched in real-time from <code>time-log.md</code> in your public repository.</p>
+                        <div class="logs-timeline" id="logs-timeline-container">
+                            <div class="timeline-empty">Loading logs from server...</div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Details and Track Modal -->
+    <div class="modal-overlay hidden" id="details-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-content card-glass">
+            <button class="modal-close-btn" id="close-modal" aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div class="modal-body">
+                <header class="modal-header">
+                    <div class="modal-source-badge" id="modal-source">Indeed</div>
+                    <h2 id="modal-title">Senior Software Engineer</h2>
+                    <div class="modal-company-info">
+                        <span id="modal-company"><i class="fa-solid fa-building"></i> Acme Corp</span>
+                        <span id="modal-location"><i class="fa-solid fa-location-dot"></i> Toronto, ON</span>
+                        <span id="modal-salary"><i class="fa-solid fa-money-bill-wave"></i> $120,000 - $140,000/yr</span>
+                    </div>
+                </header>
+
+                <div class="modal-divider"></div>
+
+                <!-- Direct Action Section -->
+                <section class="modal-tracking-section">
+                    <h3>Obsidian Application Tracker</h3>
+                    <p class="sub-instructions">Select a pipeline status and hit save. This appends/syncs this role directly to your second brain note at <code>vault/Code/Job-Tracker.md</code>.</p>
+                    
+                    <form id="track-form" class="track-form">
+                        <div class="track-form-row">
+                            <div class="form-group flex-1">
+                                <label for="track-status">Pipeline Status</label>
+                                <select id="track-status">
+                                    <option value="Interested" selected>Interested ⭐️</option>
+                                    <option value="Applied">Applied 📤</option>
+                                    <option value="Interviewing">Interviewing 💬</option>
+                                    <option value="Rejected">Rejected ❌</option>
+                                    <option value="Offer">Offer 🎉</option>
+                                </select>
+                            </div>
+                            <div class="form-group flex-2">
+                                <label for="track-notes">Quick Notes (applied via, contact name, etc.)</label>
+                                <input type="text" id="track-notes" placeholder="e.g. Tailored resume around Emscripten WASM project">
+                            </div>
+                        </div>
+                        <div class="track-form-actions">
+                            <button type="submit" id="submit-track" class="btn btn-accent btn-glow">
+                                <span class="btn-text"><i class="fa-solid fa-file-export"></i> Sync to Obsidian</span>
+                                <span class="btn-loader hidden"><i class="fa-solid fa-circle-notch fa-spin"></i> Appending...</span>
+                            </button>
+                        </div>
+                    </form>
+                    <div id="track-feedback" class="feedback-banner hidden"></div>
+                </section>
+
+                <div class="modal-divider"></div>
+
+                <!-- Job Description Section -->
+                <section class="modal-description-section">
+                    <h3>Job Description</h3>
+                    <div class="description-scroll-box" id="modal-description">
+                        <!-- Raw job description loaded dynamically -->
+                    </div>
+                </section>
+            </div>
+
+            <footer class="modal-footer">
+                <a href="#" target="_blank" id="modal-apply-link" class="btn btn-primary btn-glow"><i class="fa-solid fa-external-link"></i> Apply on Source Page</a>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="alert">
+        <i class="fa-solid fa-circle-check"></i> <span id="toast-message">Notification message</span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

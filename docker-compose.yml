@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  findyou:
+    build: .
+    container_name: findyou-app
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../../vault:/vault
+      - ./time-log.md:/app/time-log.md
+    restart: unless-stopped
